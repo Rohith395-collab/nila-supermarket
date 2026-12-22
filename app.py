@@ -1,0 +1,133 @@
+# Nila Supermarket - Kalpaganur, Attur (Tk), Salem (Dt)
+# Run:  python app.py
+# Then open in browser:  http://127.0.0.1:8000
+# Store orders page:     http://127.0.0.1:8000/store
+# No pip install needed - only Python built-in libraries.
+
+import json, os, random
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
+
+ORDERS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "orders.json")
+
+PRODUCTS = [
+    {"id":1,"name":"Ponni Rice 5kg","cat":"Grocery","price":349,"unit":"5 kg"},
+    {"id":2,"name":"Toor Dal","cat":"Grocery","price":145,"unit":"1 kg"},
+    {"id":3,"name":"Groundnut Oil","cat":"Grocery","price":185,"unit":"1 L"},
+    {"id":4,"name":"Sugar","cat":"Grocery","price":46,"unit":"1 kg"},
+    {"id":5,"name":"Wheat Flour (Atta)","cat":"Grocery","price":52,"unit":"1 kg"},
+    {"id":6,"name":"Salt","cat":"Grocery","price":28,"unit":"1 kg"},
+    {"id":7,"name":"Turmeric Powder","cat":"Grocery","price":35,"unit":"100 g"},
+    {"id":8,"name":"Chilli Powder","cat":"Grocery","price":55,"unit":"100 g"},
+    {"id":9,"name":"Milk","cat":"Daily","price":27,"unit":"500 ml"},
+    {"id":10,"name":"Eggs (12)","cat":"Daily","price":84,"unit":"12 pcs"},
+    {"id":11,"name":"Onion","cat":"Vegetables","price":38,"unit":"1 kg"},
+    {"id":12,"name":"Tomato","cat":"Vegetables","price":42,"unit":"1 kg"},
+    {"id":13,"name":"Banana","cat":"Vegetables","price":60,"unit":"1 dozen"},
+    {"id":14,"name":"Mixture","cat":"Snacks","price":55,"unit":"200 g"},
+    {"id":15,"name":"Biscuits","cat":"Snacks","price":30,"unit":"1 pack"},
+    {"id":16,"name":"Mango Juice","cat":"Drinks","price":99,"unit":"1 L"},
+    {"id":17,"name":"Tea Powder","cat":"Grocery","price":120,"unit":"250 g"},
+    {"id":18,"name":"Soap","cat":"Daily","price":36,"unit":"1 pc"},
+]
+
+PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nila Supermarket</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#f6f6f6}
+header{background:#f8cb46;padding:14px 16px;position:sticky;top:0}
+h1{margin:0;font-size:22px}.sub{font-size:13px;color:#444}
+main{max-width:900px;margin:auto;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.card{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 4px #0001}
+button{background:#0c831f;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:15px;cursor:pointer}
+.bar{position:sticky;bottom:10px;background:#0c831f;color:#fff;padding:14px;border-radius:12px;display:flex;justify-content:space-between;margin-top:14px}
+input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:15px}
+.hide{display:none}.price{font-weight:bold}
+</style></head><body>
+<header><h1>🛒 Nila Supermarket</h1><div class="sub">Kalpaganur, Attur (Tk), Salem (Dt) • Delivery: Kalpaganur &amp; Attur area</div></header>
+<main>
+<div id="shop"><div class="grid" id="grid"></div>
+<div class="bar"><span id="cartinfo">Cart empty</span><button onclick="showCheckout()">Checkout →</button></div></div>
+<div id="checkout" class="hide"><h2>Checkout</h2><div id="bill"></div>
+<input id="name" placeholder="Your name"><input id="mobile" placeholder="Mobile number">
+<input id="address" placeholder="Address"><input id="landmark" placeholder="Landmark">
+<select id="pay"><option>UPI (online)</option><option>Card (online)</option><option>Wallet (online)</option></select>
+<p>Online payment only. Cash on Delivery kidayaadhu.</p>
+<button onclick="placeOrder()">Place Order</button> <button onclick="back()" style="background:#666">Back</button></div>
+<div id="done" class="hide"><h2>✅ Order placed!</h2><p id="orderinfo"></p>
+<p>1. Order kadai-ku vandhuruchu<br>2. Pack pannuvanga<br>3. Delivery kelambum<br>4. Veetukku vandhurum</p>
+<p>Delivery partner: +91 98XXX XX210 (number maraichu kaattum)</p></div>
+</main><script>
+const PRODUCTS=__PRODUCTS__;let cart={};
+const grid=document.getElementById('grid');
+PRODUCTS.forEach(p=>{grid.innerHTML+=`<div class="card"><b>${p.name}</b><br>${p.unit}<br><span class="price">₹${p.price}</span><br><br><button onclick="add(${p.id})">ADD</button> <span id="q${p.id}"></span></div>`});
+function total(){let n=0,t=0;for(const id in cart){n+=cart[id];t+=cart[id]*PRODUCTS.find(p=>p.id==id).price}return[n,t]}
+function add(id){cart[id]=(cart[id]||0)+1;document.getElementById('q'+id).textContent='x '+cart[id];
+const[n,t]=total();document.getElementById('cartinfo').textContent=n+' items • ₹'+t}
+function showCheckout(){const[n,t]=total();if(!n){alert('Mudhalla porul add pannu');return}
+const d=t>=499?0:30;document.getElementById('bill').innerHTML=`Items ₹${t} + Delivery ₹${d} = <b>₹${t+d}</b>`+(d?'':' (FREE delivery)');
+shop.classList.add('hide');checkout.classList.remove('hide')}
+function back(){checkout.classList.add('hide');shop.classList.remove('hide')}
+async function placeOrder(){const[n,t]=total();const d=t>=499?0:30;
+const items=Object.keys(cart).map(id=>{const p=PRODUCTS.find(x=>x.id==id);return{name:p.name,qty:cart[id],price:p.price}});
+const body={name:name.value,mobile:mobile.value,address:address.value,landmark:landmark.value,payment:pay.value,items,total:t+d};
+const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+const j=await r.json();checkout.classList.add('hide');done.classList.remove('hide');
+orderinfo.textContent='Order ID: '+j.order_id+' • Total ₹'+j.total+' • '+j.payment}
+</script></body></html>"""
+
+def load_orders():
+    if os.path.exists(ORDERS_FILE):
+        try:
+            return json.load(open(ORDERS_FILE, encoding="utf-8"))
+        except Exception:
+            return []
+    return []
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def send_body(self, body, ctype="text/html; charset=utf-8", code=200):
+        data = body.encode("utf-8") if isinstance(body, str) else body
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        path = urlparse(self.path).path
+        if path == "/":
+            self.send_body(PAGE.replace("__PRODUCTS__", json.dumps(PRODUCTS)))
+        elif path == "/store":
+            orders = load_orders()
+            rows = "".join(
+                f"<tr><td>{o['order_id']}</td><td>{o.get('name','')}</td><td>{o.get('mobile','')}</td>"
+                f"<td>{o.get('address','')}</td><td>{', '.join(i['name']+' x'+str(i['qty']) for i in o['items'])}</td>"
+                f"<td>₹{o['total']}</td><td>{o.get('payment','')}</td></tr>" for o in orders)
+            self.send_body(f"<h1>Nila Supermarket - Orders</h1><table border=1 cellpadding=8>"
+                           f"<tr><th>ID</th><th>Name</th><th>Mobile</th><th>Address</th><th>Items</th><th>Total</th><th>Payment</th></tr>{rows}</table>"
+                           f"<p>Total orders: {len(orders)}</p>")
+        else:
+            self.send_body("Not found", code=404)
+
+    def do_POST(self):
+        if urlparse(self.path).path != "/api/order":
+            self.send_body("Not found", code=404); return
+        length = int(self.headers.get("Content-Length", 0))
+        order = json.loads(self.rfile.read(length) or b"{}")
+        order["order_id"] = "NILA" + str(random.randint(1000, 9999))
+        orders = load_orders(); orders.append(order)
+        json.dump(orders, open(ORDERS_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+        print("New order:", order["order_id"], "₹", order.get("total"))
+        self.send_body(json.dumps({"order_id": order["order_id"], "total": order.get("total"),
+                                   "payment": order.get("payment")}), "application/json")
+
+if __name__ == "__main__":
+    print("Nila Supermarket running. Browser-la open pannu: http://127.0.0.1:8000")
+    print("Orders paakka: http://127.0.0.1:8000/store   (Stop: Ctrl+C)")
+    port = int(os.environ.get("PORT", "8000"))
+    ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()
