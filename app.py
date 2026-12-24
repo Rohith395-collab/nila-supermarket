@@ -29,6 +29,24 @@ PRODUCTS = [
     {"id":16,"img":"🥭","tamil":"மாம்பழ ஜூஸ்","name":"Mango Juice","cat":"Drinks","price":99,"unit":"1 L"},
     {"id":17,"img":"🍵","tamil":"டீ தூள்","name":"Tea Powder","cat":"Grocery","price":120,"unit":"250 g"},
     {"id":18,"img":"🧼","tamil":"சோப்பு","name":"Soap","cat":"Daily","price":36,"unit":"1 pc"},
+    {"id":19,"img":"🌶️","tamil":"ஆச்சி மிளகாய் தூள்","name":"Aachi Chilli Powder","cat":"Grocery","price":28,"unit":"50 g"},
+    {"id":20,"img":"🟡","tamil":"ஆச்சி மஞ்சள் தூள்","name":"Aachi Turmeric Powder","cat":"Grocery","price":25,"unit":"50 g"},
+    {"id":21,"img":"🍛","tamil":"ஆச்சி சாம்பார் பொடி","name":"Aachi Sambar Powder","cat":"Grocery","price":45,"unit":"100 g"},
+    {"id":22,"img":"🍗","tamil":"ஆச்சி சிக்கன் மசாலா","name":"Aachi Chicken Masala","cat":"Grocery","price":35,"unit":"50 g"},
+    {"id":23,"img":"🥭","tamil":"ஆச்சி மாங்காய் ஊறுகாய்","name":"Aachi Mango Pickle","cat":"Grocery","price":55,"unit":"200 g"},
+    {"id":24,"img":"🍋","tamil":"ஆச்சி எலுமிச்சை ஊறுகாய்","name":"Aachi Lime Pickle","cat":"Grocery","price":55,"unit":"200 g"},
+    {"id":25,"img":"🌾","tamil":"ஆசிர்வாத் ஆட்டா","name":"Aashirvaad Atta","cat":"Grocery","price":55,"unit":"1 kg"},
+    {"id":26,"img":"🌾","tamil":"ஆசிர்வாத் ஆட்டா 5கிலோ","name":"Aashirvaad Atta 5kg","cat":"Grocery","price":260,"unit":"5 kg"},
+    {"id":27,"img":"🍵","tamil":"3 ரோஸஸ் டீ","name":"3 Roses Tea","cat":"Grocery","price":55,"unit":"100 g"},
+    {"id":28,"img":"🍵","tamil":"3 ரோஸஸ் டீ 250கி","name":"3 Roses Tea 250g","cat":"Grocery","price":135,"unit":"250 g"},
+    {"id":29,"img":"🍫","tamil":"5 ஸ்டார்","name":"5 Star Chocolate","cat":"Snacks","price":10,"unit":"1 pc"},
+    {"id":30,"img":"🥤","tamil":"7அப்","name":"7UP","cat":"Drinks","price":40,"unit":"600 ml"},
+    {"id":31,"img":"🥤","tamil":"7அப் 2.25லி","name":"7UP 2.25L","cat":"Drinks","price":95,"unit":"2.25 L"},
+    {"id":32,"img":"🥨","tamil":"A2B மெட்ராஸ் மிக்ஸ்","name":"A2B Madras Mix","cat":"Snacks","price":55,"unit":"200 g"},
+    {"id":33,"img":"🍬","tamil":"A2B ரசகுல்லா","name":"A2B Rasgulla","cat":"Snacks","price":120,"unit":"500 g"},
+    {"id":34,"img":"🧈","tamil":"நெய்","name":"Ghee","cat":"Grocery","price":65,"unit":"100 ml"},
+    {"id":35,"img":"🌰","tamil":"பாதாம்","name":"Badam","cat":"Grocery","price":110,"unit":"100 g"},
+    {"id":36,"img":"🍚","tamil":"ஆச்சி புளியோதரை பேஸ்ட்","name":"Aachi Puli Rice Paste","cat":"Grocery","price":45,"unit":"100 g"},
 ]
 
 PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
@@ -54,18 +72,18 @@ input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-r
 </style></head><body>
 <header><h1>🛒 Nila Supermarket</h1><div class="sub">Kalpaganur, Attur (Tk), Salem (Dt) • Delivery: Kalpaganur &amp; Attur area</div><input class="search" id="q" placeholder="Search for rice, dal, oil and more" oninput="render()"></header>
 <main>
-<div id="shop"><div class="chips" id="chips"></div><div class="grid" id="grid"></div>
+<div id="shop"><div style="background:#0c831f;color:#fff;padding:12px;border-radius:12px;margin-bottom:12px"><b>Delivery in 30 mins</b> • ₹499 mela FREE delivery</div><div class="chips" id="chips"></div><div class="grid" id="grid"></div>
 <div class="bar"><span id="cartinfo">Cart empty</span><button onclick="showCheckout()">Checkout →</button></div></div>
 <div id="checkout" class="hide"><h2>Checkout</h2><div id="bill"></div>
 <input id="name" placeholder="Your name"><input id="mobile" placeholder="Mobile number">
 <input id="address" placeholder="Address"><input id="landmark" placeholder="Landmark">
-<select id="pay"><option>Cash on Delivery</option></select>
-<p>Cash on Delivery mattum dhaan. Saamaan vandha apram cash kodu.</p>
+<select id="pay"><option>Cash on Delivery</option><option>UPI (GPay / PhonePe)</option><option>Card</option></select>
+<p>Cash on Delivery, UPI (GPay/PhonePe), Card ellaame irukku.</p>
 <button onclick="placeOrder()">Place Order</button> <button onclick="back()" style="background:#666">Back</button></div>
 <div id="done" class="hide"><h2>✅ Order placed!</h2><p id="orderinfo"></p>
 <p>1. Order kadai-ku vandhuruchu<br>2. Pack pannuvanga<br>3. Delivery kelambum<br>4. Veetukku vandhurum</p>
 <p>Delivery partner: +91 98XXX XX210 (number maraichu kaattum)</p></div>
-</main><script>
+</main><div style="position:sticky;bottom:0;background:#fff;display:flex;justify-content:space-around;padding:12px;border-top:1px solid #ddd"><span>🏠<br>Home</span><span>🛒<br>Cart</span><span>📦<br>Orders</span></div><script>
 const PRODUCTS=__PRODUCTS__;let cart={};
 const grid=document.getElementById('grid');let cat='All';
 const cats=['All',...new Set(PRODUCTS.map(p=>p.cat))];
