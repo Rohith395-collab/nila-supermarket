@@ -47,10 +47,14 @@ button{background:#0c831f;color:#fff;border:0;border-radius:8px;padding:9px 14px
 .bar{position:sticky;bottom:10px;background:#0c831f;color:#fff;padding:14px;border-radius:12px;display:flex;justify-content:space-between;margin-top:14px}
 input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:15px}
 .hide{display:none}.price{font-weight:bold}
+.search{width:100%;padding:13px;border:0;border-radius:12px;font-size:16px;margin-top:10px;box-sizing:border-box}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}.chip{background:#fff;color:#111;border:1px solid #ddd;white-space:nowrap}.chip.on{background:#0c831f;color:#fff}
+.card{text-align:left}.row{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.step{background:#0c831f;color:#fff;border-radius:8px;display:flex;align-items:center;gap:10px;padding:2px 8px}.step button{padding:6px 8px}
 </style></head><body>
-<header><h1>🛒 Nila Supermarket</h1><div class="sub">Kalpaganur, Attur (Tk), Salem (Dt) • Delivery: Kalpaganur &amp; Attur area</div></header>
+<header><h1>🛒 Nila Supermarket</h1><div class="sub">Kalpaganur, Attur (Tk), Salem (Dt) • Delivery: Kalpaganur &amp; Attur area</div><input class="search" id="q" placeholder="Search for rice, dal, oil and more" oninput="render()"></header>
 <main>
-<div id="shop"><div class="grid" id="grid"></div>
+<div id="shop"><div class="chips" id="chips"></div><div class="grid" id="grid"></div>
 <div class="bar"><span id="cartinfo">Cart empty</span><button onclick="showCheckout()">Checkout →</button></div></div>
 <div id="checkout" class="hide"><h2>Checkout</h2><div id="bill"></div>
 <input id="name" placeholder="Your name"><input id="mobile" placeholder="Mobile number">
@@ -63,11 +67,20 @@ input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-r
 <p>Delivery partner: +91 98XXX XX210 (number maraichu kaattum)</p></div>
 </main><script>
 const PRODUCTS=__PRODUCTS__;let cart={};
-const grid=document.getElementById('grid');
-PRODUCTS.forEach(p=>{grid.innerHTML+=`<div class="card"><div class="pic">${p.img}</div><div class="tamil">${p.tamil}</div><b>${p.name}</b><br>${p.unit}<br><span class="price">₹${p.price}</span><br><br><button onclick="add(${p.id})">ADD</button> <span id="q${p.id}"></span></div>`});
+const grid=document.getElementById('grid');let cat='All';
+const cats=['All',...new Set(PRODUCTS.map(p=>p.cat))];
+document.getElementById('chips').innerHTML=cats.map(c=>`<button class="chip ${c=='All'?'on':''}" onclick="setCat('${c}',this)">${c}</button>`).join('');
+function setCat(c,el){cat=c;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));el.classList.add('on');render()}
+function btn(p){const n=cart[p.id]||0;return n?`<span class="step"><button onclick="remove(${p.id})">−</button><b>${n}</b><button onclick="add(${p.id})">+</button></span>`:`<button onclick="add(${p.id})">ADD</button>`}
+function render(){const q=document.getElementById('q').value.toLowerCase();grid.innerHTML='';
+PRODUCTS.filter(p=>(cat=='All'||p.cat==cat)&&(p.name.toLowerCase().includes(q)||p.tamil.includes(q))).forEach(p=>{
+grid.innerHTML+=`<div class="card"><div class="pic">${p.img}</div><div class="row"><span>${p.unit}</span><span id="b${p.id}">${btn(p)}</span></div><div class="price">₹${p.price}</div><div class="tamil">${p.tamil}</div><b>${p.name}</b></div>`})}
+render();
 function total(){let n=0,t=0;for(const id in cart){n+=cart[id];t+=cart[id]*PRODUCTS.find(p=>p.id==id).price}return[n,t]}
-function add(id){cart[id]=(cart[id]||0)+1;document.getElementById('q'+id).textContent='x '+cart[id];
-const[n,t]=total();document.getElementById('cartinfo').textContent=n+' items • ₹'+t}
+function update(id){const p=PRODUCTS.find(x=>x.id==id);const b=document.getElementById('b'+id);if(b)b.innerHTML=btn(p);
+const[n,t]=total();document.getElementById('cartinfo').textContent=n?n+' items • ₹'+t:'Cart empty'}
+function add(id){cart[id]=(cart[id]||0)+1;update(id)}
+function remove(id){if(!cart[id])return;cart[id]--;if(!cart[id])delete cart[id];update(id)}
 function showCheckout(){const[n,t]=total();if(!n){alert('Mudhalla porul add pannu');return}
 const d=t>=499?0:30;document.getElementById('bill').innerHTML=`Items ₹${t} + Delivery ₹${d} = <b>₹${t+d}</b>`+(d?'':' (FREE delivery)');
 shop.classList.add('hide');checkout.classList.remove('hide')}
@@ -77,7 +90,7 @@ const items=Object.keys(cart).map(id=>{const p=PRODUCTS.find(x=>x.id==id);return
 const body={name:name.value,mobile:mobile.value,address:address.value,landmark:landmark.value,payment:pay.value,items,total:t+d};
 const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 const j=await r.json();checkout.classList.add('hide');done.classList.remove('hide');
-orderinfo.textContent='Order ID: '+j.order_id+' • Total ₹'+j.total+' • '+j.payment}
+orderinfo.innerHTML='Order Confirmed ✅<br>Order ID: '+j.order_id+'<br>'+items.map(i=>i.name+' x '+i.qty+' = ₹'+(i.qty*i.price)).join('<br>')+'<br><b>Total Bill: ₹'+j.total+'</b> • '+j.payment+'<br>Delivery person: Delivery Anna unga porula eduthuttu varanga.'}
 </script></body></html>"""
 
 def load_orders():
