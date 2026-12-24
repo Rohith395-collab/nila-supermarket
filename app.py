@@ -11,24 +11,24 @@ from urllib.parse import urlparse
 ORDERS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "orders.json")
 
 PRODUCTS = [
-    {"id":1,"name":"Ponni Rice 5kg","cat":"Grocery","price":349,"unit":"5 kg"},
-    {"id":2,"name":"Toor Dal","cat":"Grocery","price":145,"unit":"1 kg"},
-    {"id":3,"name":"Groundnut Oil","cat":"Grocery","price":185,"unit":"1 L"},
-    {"id":4,"name":"Sugar","cat":"Grocery","price":46,"unit":"1 kg"},
-    {"id":5,"name":"Wheat Flour (Atta)","cat":"Grocery","price":52,"unit":"1 kg"},
-    {"id":6,"name":"Salt","cat":"Grocery","price":28,"unit":"1 kg"},
-    {"id":7,"name":"Turmeric Powder","cat":"Grocery","price":35,"unit":"100 g"},
-    {"id":8,"name":"Chilli Powder","cat":"Grocery","price":55,"unit":"100 g"},
-    {"id":9,"name":"Milk","cat":"Daily","price":27,"unit":"500 ml"},
-    {"id":10,"name":"Eggs (12)","cat":"Daily","price":84,"unit":"12 pcs"},
-    {"id":11,"name":"Onion","cat":"Vegetables","price":38,"unit":"1 kg"},
-    {"id":12,"name":"Tomato","cat":"Vegetables","price":42,"unit":"1 kg"},
-    {"id":13,"name":"Banana","cat":"Vegetables","price":60,"unit":"1 dozen"},
-    {"id":14,"name":"Mixture","cat":"Snacks","price":55,"unit":"200 g"},
-    {"id":15,"name":"Biscuits","cat":"Snacks","price":30,"unit":"1 pack"},
-    {"id":16,"name":"Mango Juice","cat":"Drinks","price":99,"unit":"1 L"},
-    {"id":17,"name":"Tea Powder","cat":"Grocery","price":120,"unit":"250 g"},
-    {"id":18,"name":"Soap","cat":"Daily","price":36,"unit":"1 pc"},
+    {"id":1,"img":"🍚","tamil":"பொன்னி அரிசி","name":"Ponni Rice 5kg","cat":"Grocery","price":349,"unit":"5 kg"},
+    {"id":2,"img":"🫘","tamil":"துவரம் பருப்பு","name":"Toor Dal","cat":"Grocery","price":145,"unit":"1 kg"},
+    {"id":3,"img":"🫗","tamil":"கடலை எண்ணெய்","name":"Groundnut Oil","cat":"Grocery","price":185,"unit":"1 L"},
+    {"id":4,"img":"🍬","tamil":"சர்க்கரை","name":"Sugar","cat":"Grocery","price":46,"unit":"1 kg"},
+    {"id":5,"img":"🌾","tamil":"கோதுமை மாவு","name":"Wheat Flour (Atta)","cat":"Grocery","price":52,"unit":"1 kg"},
+    {"id":6,"img":"🧂","tamil":"உப்பு","name":"Salt","cat":"Grocery","price":28,"unit":"1 kg"},
+    {"id":7,"img":"🟡","tamil":"மஞ்சள் தூள்","name":"Turmeric Powder","cat":"Grocery","price":35,"unit":"100 g"},
+    {"id":8,"img":"🌶️","tamil":"மிளகாய் தூள்","name":"Chilli Powder","cat":"Grocery","price":55,"unit":"100 g"},
+    {"id":9,"img":"🥛","tamil":"பால்","name":"Milk","cat":"Daily","price":27,"unit":"500 ml"},
+    {"id":10,"img":"🥚","tamil":"முட்டை","name":"Eggs (12)","cat":"Daily","price":84,"unit":"12 pcs"},
+    {"id":11,"img":"🧅","tamil":"வெங்காயம்","name":"Onion","cat":"Vegetables","price":38,"unit":"1 kg"},
+    {"id":12,"img":"🍅","tamil":"தக்காளி","name":"Tomato","cat":"Vegetables","price":42,"unit":"1 kg"},
+    {"id":13,"img":"🍌","tamil":"வாழைப்பழம்","name":"Banana","cat":"Vegetables","price":60,"unit":"1 dozen"},
+    {"id":14,"img":"🥨","tamil":"மிக்சர்","name":"Mixture","cat":"Snacks","price":55,"unit":"200 g"},
+    {"id":15,"img":"🍪","tamil":"பிஸ்கட்","name":"Biscuits","cat":"Snacks","price":30,"unit":"1 pack"},
+    {"id":16,"img":"🥭","tamil":"மாம்பழ ஜூஸ்","name":"Mango Juice","cat":"Drinks","price":99,"unit":"1 L"},
+    {"id":17,"img":"🍵","tamil":"டீ தூள்","name":"Tea Powder","cat":"Grocery","price":120,"unit":"250 g"},
+    {"id":18,"img":"🧼","tamil":"சோப்பு","name":"Soap","cat":"Daily","price":36,"unit":"1 pc"},
 ]
 
 PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
@@ -40,7 +40,9 @@ header{background:#f8cb46;padding:14px 16px;position:sticky;top:0}
 h1{margin:0;font-size:22px}.sub{font-size:13px;color:#444}
 main{max-width:900px;margin:auto;padding:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-.card{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 4px #0001}
+.card{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 4px #0001;text-align:center}
+.pic{font-size:64px;line-height:1.2;background:#fff8e1;border-radius:10px;padding:10px 0;margin-bottom:8px}
+.tamil{font-size:17px;font-weight:bold}
 button{background:#0c831f;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:15px;cursor:pointer}
 .bar{position:sticky;bottom:10px;background:#0c831f;color:#fff;padding:14px;border-radius:12px;display:flex;justify-content:space-between;margin-top:14px}
 input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:15px}
@@ -53,8 +55,8 @@ input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-r
 <div id="checkout" class="hide"><h2>Checkout</h2><div id="bill"></div>
 <input id="name" placeholder="Your name"><input id="mobile" placeholder="Mobile number">
 <input id="address" placeholder="Address"><input id="landmark" placeholder="Landmark">
-<select id="pay"><option>UPI (online)</option><option>Card (online)</option><option>Wallet (online)</option></select>
-<p>Online payment only. Cash on Delivery kidayaadhu.</p>
+<select id="pay"><option>Cash on Delivery</option></select>
+<p>Cash on Delivery mattum dhaan. Saamaan vandha apram cash kodu.</p>
 <button onclick="placeOrder()">Place Order</button> <button onclick="back()" style="background:#666">Back</button></div>
 <div id="done" class="hide"><h2>✅ Order placed!</h2><p id="orderinfo"></p>
 <p>1. Order kadai-ku vandhuruchu<br>2. Pack pannuvanga<br>3. Delivery kelambum<br>4. Veetukku vandhurum</p>
@@ -62,7 +64,7 @@ input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-r
 </main><script>
 const PRODUCTS=__PRODUCTS__;let cart={};
 const grid=document.getElementById('grid');
-PRODUCTS.forEach(p=>{grid.innerHTML+=`<div class="card"><b>${p.name}</b><br>${p.unit}<br><span class="price">₹${p.price}</span><br><br><button onclick="add(${p.id})">ADD</button> <span id="q${p.id}"></span></div>`});
+PRODUCTS.forEach(p=>{grid.innerHTML+=`<div class="card"><div class="pic">${p.img}</div><div class="tamil">${p.tamil}</div><b>${p.name}</b><br>${p.unit}<br><span class="price">₹${p.price}</span><br><br><button onclick="add(${p.id})">ADD</button> <span id="q${p.id}"></span></div>`});
 function total(){let n=0,t=0;for(const id in cart){n+=cart[id];t+=cart[id]*PRODUCTS.find(p=>p.id==id).price}return[n,t]}
 function add(id){cart[id]=(cart[id]||0)+1;document.getElementById('q'+id).textContent='x '+cart[id];
 const[n,t]=total();document.getElementById('cartinfo').textContent=n+' items • ₹'+t}
