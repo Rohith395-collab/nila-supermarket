@@ -56,13 +56,13 @@ PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 body{font-family:Arial,sans-serif;margin:0;background:#f6f6f6}
 header{background:#f8cb46;padding:14px 16px;position:sticky;top:0}
 h1{margin:0;font-size:22px}.sub{font-size:13px;color:#444}
-main{max-width:900px;margin:auto;padding:14px}
+main{max-width:900px;margin:auto;padding:14px 14px 130px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .card{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 4px #0001;text-align:center}
-.pic{font-size:64px;line-height:1.2;background:#fff8e1;border-radius:10px;padding:10px 0;margin-bottom:8px}
+.pic img{width:100%;height:110px;object-fit:cover;border-radius:10px}.pic{font-size:64px;line-height:1.2;background:#fff8e1;border-radius:10px;padding:10px 0;margin-bottom:8px}
 .tamil{font-size:17px;font-weight:bold}
 button{background:#0c831f;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:15px;cursor:pointer}
-.bar{position:sticky;bottom:10px;background:#0c831f;color:#fff;padding:14px;border-radius:12px;display:flex;justify-content:space-between;margin-top:14px}
+.bar{position:fixed;left:12px;right:12px;bottom:76px;z-index:50;max-width:876px;margin:auto;background:#0c831f;color:#fff;padding:14px;border-radius:12px;display:flex;justify-content:space-between;margin-top:14px}
 input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:15px}
 .hide{display:none}.price{font-weight:bold}
 .search{width:100%;padding:13px;border:0;border-radius:12px;font-size:16px;margin-top:10px;box-sizing:border-box}
@@ -83,7 +83,7 @@ input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-r
 <div id="done" class="hide"><h2>✅ Order placed!</h2><p id="orderinfo"></p>
 <p>1. Order kadai-ku vandhuruchu<br>2. Pack pannuvanga<br>3. Delivery kelambum<br>4. Veetukku vandhurum</p>
 <p>Delivery partner: +91 98XXX XX210 (number maraichu kaattum)</p></div>
-</main><div style="position:sticky;bottom:0;background:#fff;display:flex;justify-content:space-around;padding:12px;border-top:1px solid #ddd"><span>🏠<br>Home</span><span>🛒<br>Cart</span><span>📦<br>Orders</span></div><script>
+</main><div style="position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #ddd;z-index:60"><button style="background:#fff;color:#111" onclick="goHome()">🏠<br>Home</button><button style="background:#fff;color:#111" onclick="showCheckout()">🛒<br>Cart</button><button style="background:#fff;color:#111" onclick="showOrders()">📦<br>Orders</button></div><script>
 const PRODUCTS=__PRODUCTS__;let cart={};
 const grid=document.getElementById('grid');let cat='All';
 const cats=['All',...new Set(PRODUCTS.map(p=>p.cat))];
@@ -92,7 +92,7 @@ function setCat(c,el){cat=c;document.querySelectorAll('.chip').forEach(x=>x.clas
 function btn(p){const n=cart[p.id]||0;return n?`<span class="step"><button onclick="remove(${p.id})">−</button><b>${n}</b><button onclick="add(${p.id})">+</button></span>`:`<button onclick="add(${p.id})">ADD</button>`}
 function render(){const q=document.getElementById('q').value.toLowerCase();grid.innerHTML='';
 PRODUCTS.filter(p=>(cat=='All'||p.cat==cat)&&(p.name.toLowerCase().includes(q)||p.tamil.includes(q))).forEach(p=>{
-grid.innerHTML+=`<div class="card"><div class="pic">${p.img}</div><div class="row"><span>${p.unit}</span><span id="b${p.id}">${btn(p)}</span></div><div class="price">₹${p.price}</div><div class="tamil">${p.tamil}</div><b>${p.name}</b></div>`})}
+grid.innerHTML+=`<div class="card"><div class="pic"><img src="https://loremflickr.com/400/300/${encodeURIComponent(p.name.split(' ')[0])}" alt="${p.name}" onerror="this.outerHTML='${p.img}'"></div><div class="row"><span>${p.unit}</span><span id="b${p.id}">${btn(p)}</span></div><div class="price">₹${p.price}</div><div class="tamil">${p.tamil}</div><b>${p.name}</b></div>`})}
 render();
 function total(){let n=0,t=0;for(const id in cart){n+=cart[id];t+=cart[id]*PRODUCTS.find(p=>p.id==id).price}return[n,t]}
 function update(id){const p=PRODUCTS.find(x=>x.id==id);const b=document.getElementById('b'+id);if(b)b.innerHTML=btn(p);
@@ -102,13 +102,15 @@ function remove(id){if(!cart[id])return;cart[id]--;if(!cart[id])delete cart[id];
 function showCheckout(){const[n,t]=total();if(!n){alert('Mudhalla porul add pannu');return}
 const d=t>=499?0:30;document.getElementById('bill').innerHTML=`Items ₹${t} + Delivery ₹${d} = <b>₹${t+d}</b>`+(d?'':' (FREE delivery)');
 shop.classList.add('hide');checkout.classList.remove('hide')}
+function goHome(){checkout.classList.add('hide');done.classList.add('hide');shop.classList.remove('hide');window.scrollTo(0,0)}
+function showOrders(){const o=localStorage.getItem('lastOrder');alert(o?o:'Innum order illa')}
 function back(){checkout.classList.add('hide');shop.classList.remove('hide')}
 async function placeOrder(){const[n,t]=total();const d=t>=499?0:30;
 const items=Object.keys(cart).map(id=>{const p=PRODUCTS.find(x=>x.id==id);return{name:p.name,qty:cart[id],price:p.price}});
 const body={name:name.value,mobile:mobile.value,address:address.value,landmark:landmark.value,payment:pay.value,items,total:t+d};
 const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 const j=await r.json();checkout.classList.add('hide');done.classList.remove('hide');
-orderinfo.innerHTML='Order Confirmed ✅<br>Order ID: '+j.order_id+'<br>'+items.map(i=>i.name+' x '+i.qty+' = ₹'+(i.qty*i.price)).join('<br>')+'<br><b>Total Bill: ₹'+j.total+'</b> • '+j.payment+'<br>Delivery person: Delivery Anna unga porula eduthuttu varanga.'}
+localStorage.setItem('lastOrder','Order ID: '+j.order_id+' Total ₹'+j.total);orderinfo.innerHTML='Order Confirmed ✅<br>Order ID: '+j.order_id+'<br>'+items.map(i=>i.name+' x '+i.qty+' = ₹'+(i.qty*i.price)).join('<br>')+'<br><b>Total Bill: ₹'+j.total+'</b> • '+j.payment+'<br>Delivery person: Delivery Anna unga porula eduthuttu varanga.'}
 </script></body></html>"""
 
 def load_orders():
