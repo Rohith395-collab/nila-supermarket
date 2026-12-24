@@ -85,14 +85,14 @@ input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-r
 <p>Delivery partner: +91 98XXX XX210 (number maraichu kaattum)</p></div>
 </main><div style="position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #ddd;z-index:60"><button style="background:#fff;color:#111" onclick="goHome()">🏠<br>Home</button><button style="background:#fff;color:#111" onclick="showCheckout()">🛒<br>Cart</button><button style="background:#fff;color:#111" onclick="showOrders()">📦<br>Orders</button></div><script>
 const PRODUCTS=__PRODUCTS__;let cart={};
-const grid=document.getElementById('grid');let cat='All';
+const IMGS={"1": "1586201375761-83865001e31c", "2": "1610725664285-7c57e6eeac3f", "3": "1474979266404-7eaacbcd87c5", "4": "1581441363689-1790c1c02d0c", "5": "1509440159596-0249088772ff", "6": "1626200419199-391ae4be7a41", "7": "1615485500834-bc10199bc727", "8": "1596040033229-a9821ebd058d", "9": "1550583724-b2692b85b150", "10": "1582722872445-44dc5f7e3c8f", "11": "1518977956812-cd3dbadaaf31", "12": "1592924357228-91a4daadcfea", "13": "1571771894821-ce9b6c11b08e", "14": "1566478989037-eec170784d0b", "15": "1499636136210-6f4ee915583e", "16": "1600271886742-f049cd451bba", "17": "1544787219-7f47ccb76574", "18": "1600857544200-b2f666a9a2ec"};const grid=document.getElementById('grid');let cat='All';
 const cats=['All',...new Set(PRODUCTS.map(p=>p.cat))];
 document.getElementById('chips').innerHTML=cats.map(c=>`<button class="chip ${c=='All'?'on':''}" onclick="setCat('${c}',this)">${c}</button>`).join('');
 function setCat(c,el){cat=c;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));el.classList.add('on');render()}
 function btn(p){const n=cart[p.id]||0;return n?`<span class="step"><button onclick="remove(${p.id})">−</button><b>${n}</b><button onclick="add(${p.id})">+</button></span>`:`<button onclick="add(${p.id})">ADD</button>`}
 function render(){const q=document.getElementById('q').value.toLowerCase();grid.innerHTML='';
 PRODUCTS.filter(p=>(cat=='All'||p.cat==cat)&&(p.name.toLowerCase().includes(q)||p.tamil.includes(q))).forEach(p=>{
-grid.innerHTML+=`<div class="card"><div class="pic"><img src="https://loremflickr.com/400/300/${encodeURIComponent(p.name.split(' ')[0])}" alt="${p.name}" onerror="this.outerHTML='${p.img}'"></div><div class="row"><span>${p.unit}</span><span id="b${p.id}">${btn(p)}</span></div><div class="price">₹${p.price}</div><div class="tamil">${p.tamil}</div><b>${p.name}</b></div>`})}
+grid.innerHTML+=`<div class="card"><div class="pic"><img src="https://images.unsplash.com/photo-${IMGS[p.id]||'1542838132-92c53300491e'}?w=400&h=300&fit=crop" alt="${p.name}" onerror="this.outerHTML='${p.img}'"></div><div class="row"><span>${p.unit}</span><span id="b${p.id}">${btn(p)}</span></div><div class="price">₹${p.price}</div><div class="tamil">${p.tamil}</div><b>${p.name}</b></div>`})}
 render();
 function total(){let n=0,t=0;for(const id in cart){n+=cart[id];t+=cart[id]*PRODUCTS.find(p=>p.id==id).price}return[n,t]}
 function update(id){const p=PRODUCTS.find(x=>x.id==id);const b=document.getElementById('b'+id);if(b)b.innerHTML=btn(p);
